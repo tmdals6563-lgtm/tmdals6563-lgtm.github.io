@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<title>쿠팡 파트너스 바로가기</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --line: #e4e6ea;
+    --text: #14171a;
+    --muted: #6b7280;
+    --primary: #e8452a;
+    --primary-press: #cf3b22;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "맑은 고딕", "Noto Sans KR", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 18px 18px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .05);
+  }
+  .label {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--muted);
+  }
+  .dest {
+    margin: 0 0 20px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    word-break: break-all;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .12s ease, border-color .12s ease;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:active { background: var(--primary-press); }
+  .btn-sub {
+    min-height: 46px;
+    flex: 1;
+    background: #fff;
+    color: #374151;
+    border: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 12px;
+  }
+  .btn-sub:active { background: #f3f4f6; }
+  .btn:focus-visible,
+  input:focus-visible { outline: 2px solid #93b4ff; outline-offset: 2px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .field {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fafbfc;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    /* 16px keeps iOS/Android from zooming the page on focus */
+  }
+  .field::placeholder { color: #9aa1ac; }
+  .stack-gap { margin-top: 10px; }
+  .out {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .note {
+    margin: 12px 2px 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+  .note.warn { color: #b42318; }
+  .note.ok { color: #067647; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body>
+<main class="card" id="app">
+
+  <!-- 대상 확인 → 한 번 터치로 앱 열기 -->
+  <section id="openView" hidden>
+    <p class="label">연결 대상</p>
+    <p class="dest" id="destHost">link.coupang.com</p>
+    <a id="openBtn" class="btn btn-primary" href="#" rel="noopener noreferrer">쿠팡 앱으로 열기</a>
+    <div class="row">
+      <button id="copyBtn" class="btn btn-sub" type="button">링크 복사</button>
+    </div>
+    <p class="note" id="openNote" aria-live="polite"></p>
+  </section>
+
+  <!-- 링크를 넣어 전용 주소 만들기 -->
+  <section id="makeView" hidden>
+    <p class="label">쿠팡 파트너스 링크</p>
+    <input id="srcInput" class="field" type="url" inputmode="url"
+           autocomplete="off" autocapitalize="off" spellcheck="false"
+           placeholder="https://link.coupang.com/...">
+    <button id="makeBtn" class="btn btn-primary stack-gap" type="button">주소 만들기</button>
+
+    <div class="out" id="outBox" hidden>
+      <p class="label">전용 주소</p>
+      <input id="outInput" class="field" type="text" readonly>
+      <div class="row">
+        <button id="copyOut" class="btn btn-sub" type="button">복사</button>
+        <a id="openOut" class="btn btn-sub" href="#">열기</a>
+      </div>
+    </div>
+
+    <p class="note" id="makeNote" aria-live="polite"></p>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // 허용 도메인: 이 두 주소로 시작하는 유효한 HTTPS 링크만 통과시킨다(오픈 리다이렉트 방지).
+  var ALLOWED_HOSTS = ["link.coupang.com", "coupa.ng"];
+  var BASE_URL = (location.origin || "https://tmdals6563-lgtm.github.io") + location.pathname;
+
+  var openView  = document.getElementById("openView");
+  var makeView  = document.getElementById("makeView");
+  var destHost  = document.getElementById("destHost");
+  var openBtn   = document.getElementById("openBtn");
+  var copyBtn   = document.getElementById("copyBtn");
+  var openNote  = document.getElementById("openNote");
+  var srcInput  = document.getElementById("srcInput");
+  var makeBtn   = document.getElementById("makeBtn");
+  var makeNote  = document.getElementById("makeNote");
+  var outBox    = document.getElementById("outBox");
+  var outInput  = document.getElementById("outInput");
+  var copyOut   = document.getElementById("copyOut");
+  var openOut   = document.getElementById("openOut");
+
+  function parseTarget(raw) {
+    if (!raw) { return null; }
+    var value = String(raw).trim();
+    if (!/^https:\/\//i.test(value)) { return null; }
+    var url;
+    try { url = new URL(value); } catch (e) { return null; }
+    if (url.protocol !== "https:") { return null; }
+    if (url.username || url.password) { return null; }
+    var host = url.hostname.toLowerCase();
+    var allowed = ALLOWED_HOSTS.some(function (domain) {
+      return host === domain || host.slice(-(domain.length + 1)) === "." + domain;
+    });
+    if (!allowed) { return null; }
+    return url;
+  }
+
+  function setNote(el, message, kind) {
+    el.textContent = message || "";
+    el.className = "note" + (kind ? " " + kind : "");
+  }
+
+  function copyText(text, done) {
+    function fallback() {
+      var tmp = document.createElement("textarea");
+      tmp.value = text;
+      tmp.setAttribute("readonly", "");
+      tmp.style.position = "fixed";
+      tmp.style.top = "-1000px";
+      tmp.style.opacity = "0";
+      document.body.appendChild(tmp);
+      tmp.select();
+      tmp.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(tmp);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------- 1) ?url= 이 유효할 때 ---------- */
+  function showOpenView(url) {
+    var href = url.href;
+    openBtn.setAttribute("href", href);
+    destHost.textContent = url.hostname;
+    openView.hidden = false;
+    makeView.hidden = true;
+
+    copyBtn.addEventListener("click", function () {
+      copyText(href, function (ok) {
+        setNote(openNote, ok ? "링크를 복사했습니다." : "복사에 실패했습니다. 버튼을 길게 눌러 주세요.", ok ? "ok" : "warn");
+      });
+    });
+  }
+
+  /* ---------- 2) ?url= 이 없거나 잘못됐을 때 ---------- */
+  function showMakeView(reason) {
+    openView.hidden = true;
+    makeView.hidden = false;
+    if (reason) { setNote(makeNote, reason, "warn"); }
+
+    var generated = "";
+
+    makeBtn.addEventListener("click", function () {
+      if (outBox.hidden === false && generated && srcInput.dataset.built === srcInput.value.trim()) {
+        setNote(makeNote, "위 주소를 복사해 홈 화면에 추가하세요.", "");
+        return;
+      }
+      var url = parseTarget(srcInput.value);
+      if (!url) {
+        outBox.hidden = true;
+        generated = "";
+        setNote(makeNote, "link.coupang.com 또는 coupa.ng 주소를 붙여넣어 주세요.", "warn");
+        srcInput.focus();
+        return;
+      }
+      generated = BASE_URL + "?url=" + encodeURIComponent(url.href);
+      srcInput.dataset.built = srcInput.value.trim();
+      outInput.value = generated;
+      openOut.setAttribute("href", generated);
+      outBox.hidden = false;
+      setNote(makeNote, "이 주소를 홈 화면에 추가하면 한 번 터치로 열립니다.", "ok");
+    });
+
+    srcInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        makeBtn.click();
+      }
+    });
+
+    copyOut.addEventListener("click", function () {
+      if (!generated) { return; }
+      copyText(generated, function (ok) {
+        setNote(makeNote, ok ? "전용 주소를 복사했습니다." : "복사에 실패했습니다. 주소를 길게 눌러 직접 복사해 주세요.", ok ? "ok" : "warn");
+      });
+    });
+
+    outInput.addEventListener("focus", function () { outInput.select(); });
+  }
+
+  /* ---------- 라우팅 ---------- */
+  var params = new URLSearchParams(location.search);
+  var target = parseTarget(params.get("url"));
+
+  if (target) {
+    showOpenView(target);
+  } else if (params.has("url")) {
+    showMakeView("주소를 확인할 수 없습니다. 쿠팡 파트너스 링크를 다시 붙여넣어 주세요.");
+  } else {
+    showMakeView("");
+  }
+})();
+</script>
+</body>
+</html>
