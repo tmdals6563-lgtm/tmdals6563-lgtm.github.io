@@ -205,6 +205,9 @@
 
   // 허용 도메인: 이 두 주소로 시작하는 유효한 HTTPS 링크만 통과시킨다(오픈 리다이렉트 방지).
   var ALLOWED_HOSTS = ["link.coupang.com", "coupa.ng"];
+  // 짧은 코드 파라미터(?a=) — 개인 링크 코드는 코드/커밋에 넣지 않고 주소에서만 읽는다.
+  var SHORT_LINK_BASE = "https://link.coupang.com/a/";
+  var SHORT_CODE_RE = /^[A-Za-z0-9_-]{3,40}$/;
   var basePath = location.pathname.replace(/index\.html$/i, "");
   if (basePath.slice(-1) !== "/") { basePath += "/"; }
   var BASE_URL = (location.origin || "https://tmdals6563-lgtm.github.io") + basePath;
@@ -223,9 +226,19 @@
   var copyOut   = document.getElementById("copyOut");
   var openOut   = document.getElementById("openOut");
 
+  /* 이중 인코딩(https%3A%2F%2F...)으로 들어온 값은 1회만 풀어서 검사한다. */
+  function decodeOnce(raw) {
+    var value = String(raw).trim();
+    if (/^https:\/\//i.test(value)) { return value; }
+    if (/%[0-9a-f]{2}/i.test(value)) {
+      try { value = decodeURIComponent(value).trim(); } catch (e) { /* 그대로 두고 아래 검증에 맡긴다 */ }
+    }
+    return value;
+  }
+
   function parseTarget(raw) {
     if (!raw) { return null; }
-    var value = String(raw).trim();
+    var value = decodeOnce(raw);
     if (!/^https:\/\//i.test(value)) { return null; }
     var url;
     try { url = new URL(value); } catch (e) { return null; }
@@ -237,6 +250,22 @@
     });
     if (!allowed) { return null; }
     return url;
+  }
+
+  /* ?a=<code> → https://link.coupang.com/a/<code> */
+  function targetFromCode(raw) {
+    if (!raw) { return null; }
+    var code = String(raw).trim();
+    if (!SHORT_CODE_RE.test(code)) { return null; }
+    return parseTarget(SHORT_LINK_BASE + code);
+  }
+
+  /* https://link.coupang.com/a/<code> 처럼 추가 파라미터가 없는 링크만 짧은 주소로 만든다. */
+  function shortCodeOf(url) {
+    if (url.hostname.toLowerCase() !== "link.coupang.com") { return null; }
+    if (url.search || url.hash) { return null; }
+    var match = url.pathname.match(/^\/a\/([A-Za-z0-9_-]{3,40})\/?$/);
+    return match ? match[1] : null;
   }
 
   function setNote(el, message, kind) {
@@ -303,7 +332,10 @@
         srcInput.focus();
         return;
       }
-      generated = BASE_URL + "?url=" + encodeURIComponent(url.href);
+      var code = shortCodeOf(url);
+      generated = code
+        ? BASE_URL + "?a=" + code
+        : BASE_URL + "?url=" + encodeURIComponent(url.href);
       srcInput.dataset.built = srcInput.value.trim();
       outInput.value = generated;
       openOut.setAttribute("href", generated);
@@ -330,12 +362,14 @@
 
   /* ---------- 라우팅 ---------- */
   var params = new URLSearchParams(location.search);
-  var target = parseTarget(params.get("url"));
+  var target = parseTarget(params.get("url")) || targetFromCode(params.get("a"));
 
   if (target) {
     showOpenView(target);
   } else if (params.has("url")) {
     showMakeView("주소를 확인할 수 없습니다. 쿠팡 파트너스 링크를 다시 붙여넣어 주세요.");
+  } else if (params.has("a")) {
+    showMakeView("짧은 주소 코드를 확인할 수 없습니다. 주소를 다시 확인해 주세요.");
   } else {
     showMakeView("");
   }
