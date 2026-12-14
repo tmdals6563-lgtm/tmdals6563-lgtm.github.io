@@ -163,7 +163,9 @@
 
   // 허용 도메인: 이 두 주소로 시작하는 유효한 HTTPS 링크만 통과시킨다(오픈 리다이렉트 방지).
   var ALLOWED_HOSTS = ["link.coupang.com", "coupa.ng"];
-  var BASE_URL = (location.origin || "https://tmdals6563-lgtm.github.io") + location.pathname;
+  var basePath = location.pathname.replace(/index\.html$/i, "");
+  if (basePath.slice(-1) !== "/") { basePath += "/"; }
+  var BASE_URL = (location.origin || "https://tmdals6563-lgtm.github.io") + basePath;
 
   var openView  = document.getElementById("openView");
   var makeView  = document.getElementById("makeView");
