@@ -2,13 +2,13 @@
  * - /go/ 스코프의 기본 셸만 가볍게 캐시한다.
  * - 네트워크 우선(network-first): 온라인이면 항상 최신 파일을 받고, 캐시는 오프라인일 때만 쓴다.
  */
-var CACHE_NAME = "coupang-go-v1";
+var CACHE_NAME = "coupang-go-v2";
 var SHELL = [
   "/go/",
   "/go/index.html",
-  "/go/manifest.json",
-  "/go/icon-192.png",
-  "/go/icon-512.png"
+  "/go/manifest.json?v=2",
+  "/go/icon-192.png?v=2",
+  "/go/icon-512.png?v=2"
 ];
 
 self.addEventListener("install", function (event) {
